@@ -38,6 +38,20 @@ class HITLQuestion:
     required: bool = True
     help_text: str = ""
 
+    def __post_init__(self):
+        """Validate input type constraints."""
+        if self.input_type == HITLInputType.SELECTION and not self.options:
+            raise ValueError(
+                f"HITLQuestion '{self.id}': input_type is SELECTION but options list is empty. "
+                "Please provide at least one option."
+            )
+        
+        if self.input_type == HITLInputType.STRUCTURED and not self.fields:
+            raise ValueError(
+                f"HITLQuestion '{self.id}': input_type is STRUCTURED but fields dict is empty. "
+                "Please provide at least one field with its description."
+            )
+
 
 @dataclass
 class HITLRequest:

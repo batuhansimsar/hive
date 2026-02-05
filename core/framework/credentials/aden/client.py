@@ -148,9 +148,26 @@ class AdenCredentialResponse:
         if data.get("expires_at"):
             expires_at = datetime.fromisoformat(data["expires_at"].replace("Z", "+00:00"))
 
+        # Priority order for integration_id:
+        # 1. Explicit parameter
+        # 2. Normalized 'integration_id' field in data
+        # 3. Legacy 'alias' field
+        # 4. Legacy 'provider' field
+        resolved_integration_id = (
+            integration_id
+            or data.get("integration_id")
+            or data.get("alias")
+            or data.get("provider", "")
+        )
+
+        # Priority order for integration_type:
+        # 1. Normalized 'integration_type' field in data
+        # 2. Legacy 'provider' field
+        resolved_integration_type = data.get("integration_type") or data.get("provider", "")
+
         return cls(
-            integration_id=integration_id or data.get("alias", data.get("provider", "")),
-            integration_type=data.get("provider", ""),
+            integration_id=resolved_integration_id,
+            integration_type=resolved_integration_type,
             access_token=data["access_token"],
             token_type=data.get("token_type", "Bearer"),
             expires_at=expires_at,
